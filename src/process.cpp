@@ -11,13 +11,16 @@
 #include <time.h>
 #include <unistd.h>
 
+
 extern char** environ;
 volatile sig_atomic_t stopped = 0;
 
 namespace {
+
 void stop_handler(int) { 
     stopped = 1; 
 }
+
 void posix_check(int code, const char* operation) {
     if (code != 0) throw std::runtime_error(std::string(operation) + ": " + std::strerror(code));
 }
@@ -94,7 +97,7 @@ pid_t spawn_worker(const std::string& path, int id, const std::string& parent,  
         const_cast<char*>(parent.c_str()), request_text.data(), heartbeat_text.data(), nullptr};
 
     posix_spawnattr_t attributes;
-    
+
     posix_check(posix_spawnattr_init(&attributes), "posix_spawnattr_init");
     pid_t pid = -1;
     try {
@@ -104,8 +107,7 @@ pid_t spawn_worker(const std::string& path, int id, const std::string& parent,  
                     throw std::runtime_error(std::string("kill(check group): ") + std::strerror(errno));
                 group = 0;
             }
-            posix_check(posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP),
-                        "posix_spawnattr_setflags");
+            posix_check(posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP),    "posix_spawnattr_setflags");
             posix_check(posix_spawnattr_setpgroup(&attributes, group), "posix_spawnattr_setpgroup");
         }
         posix_check(posix_spawn(&pid, path.c_str(), nullptr, &attributes, arguments, environ),
