@@ -1,2 +1,4 @@
 build*/
 __pycache__/
+/report/lab6_8.strace
+/report/lab6_8.short.strace
